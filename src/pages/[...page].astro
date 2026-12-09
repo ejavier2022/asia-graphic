@@ -1,0 +1,20 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../layouts/Base.astro';
+import EntryGrid from '../components/EntryGrid.astro';
+import Pager from '../components/Pager.astro';
+import { getEntries, PAGE_SIZE } from '../lib/journal';
+
+// Page 1 is the home page (/), then /2/, /3/ and so on.
+export const getStaticPaths = (async ({ paginate }) => {
+  return paginate(await getEntries(), { pageSize: PAGE_SIZE });
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+---
+<Base title={page.currentPage > 1 ? `Page ${page.currentPage}` : undefined}>
+  {page.currentPage === 1 && <p class="subtitle">Latest entries, newest first.</p>}
+  {page.data.length === 0 && <p>No entries yet. Add one to the photos/ folder.</p>}
+  <EntryGrid entries={page.data} />
+  <Pager page={page} />
+</Base>
