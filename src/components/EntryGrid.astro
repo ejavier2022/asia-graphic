@@ -1,0 +1,54 @@
+---
+import { render } from 'astro:content';
+import EntryCard from './EntryCard.astro';
+import Lightbox from './Lightbox.astro';
+import { groupByMonth, monthLabel, url, type Entry } from '../lib/journal';
+
+interface Props {
+  entries: Entry[];
+  /** Show a heading for each month. */
+  showMonths?: boolean;
+}
+const { entries, showMonths = true } = Astro.props;
+const groups = showMonths ? groupByMonth(entries) : [['', entries] as [string, Entry[]]];
+const rendered = new Map(
+  await Promise.all(entries.map(async (e) => [e.id, (await render(e)).Content] as const)),
+);
+let index = 0;
+---
+{groups.map(([key, items]) => (
+  <section>
+    {showMonths && (
+      <h2 class="month">
+        <a href={url(`archive/${key}/`)}>{monthLabel(key)}</a>
+      </h2>
+    )}
+    <div class="grid">
+      {items.map((entry) => {
+        const Content = rendered.get(entry.id)!;
+        return (
+          <EntryCard entry={entry} eager={index++ < 3}>
+            <Content />
+          </EntryCard>
+        );
+      })}
+    </div>
+  </section>
+))}
+<Lightbox />
+
+<style>
+  .month {
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 2rem 0 0.75rem;
+  }
+  .month a { color: var(--muted); text-decoration: none; }
+  .month a:hover { color: var(--fg); }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+</style>

@@ -1,0 +1,45 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import Base from '../../layouts/Base.astro';
+import EntryGrid from '../../components/EntryGrid.astro';
+import { getEntries, groupByMonth, monthLabel, url } from '../../lib/journal';
+
+// One page per month, e.g. /archive/2026-12/
+export const getStaticPaths = (async () => {
+  const months = groupByMonth(await getEntries());
+  return months.map(([month, entries], i) => ({
+    params: { month },
+    props: {
+      entries,
+      newer: months[i - 1]?.[0],
+      older: months[i + 1]?.[0],
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { entries, newer, older } = Astro.props as Props;
+const { month } = Astro.params;
+const label = monthLabel(month!);
+---
+<Base title={label} description={`Journal entries from ${label}.`}>
+  <h1>{label}</h1>
+  <p class="subtitle">{entries.length} {entries.length === 1 ? 'entry' : 'entries'}</p>
+  <EntryGrid entries={entries} showMonths={false} />
+  <nav class="pager">
+    {newer ? <a href={url(`archive/${newer}/`)}>← {monthLabel(newer)}</a> : <span />}
+    <a href={url('archive/')}>All months</a>
+    {older ? <a href={url(`archive/${older}/`)} class="older">{monthLabel(older)} →</a> : <span />}
+  </nav>
+</Base>
+
+<style>
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 1rem;
+    margin-top: 2.5rem;
+  }
+  .pager a { text-decoration: none; font-weight: 600; }
+  .older { justify-self: end; }
+</style>

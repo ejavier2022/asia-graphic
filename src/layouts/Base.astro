@@ -1,0 +1,100 @@
+---
+import { url } from '../lib/journal';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const SITE_TITLE = 'Photo Journal';
+const { title, description = 'A photo journal, newest first.' } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE_TITLE}` : SITE_TITLE;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href={url()}>{SITE_TITLE}</a>
+      <nav>
+        <a href={url()}>Latest</a>
+        <a href={url('archive/')}>Archive</a>
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p>© {new Date().getFullYear()} · Built with Astro, hosted on GitHub Pages</p>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #faf8f5;
+    --fg: #1f1d1a;
+    --muted: #6d675f;
+    --line: #e6e1da;
+    --accent: #b4532a;
+    --card: #fff;
+    color-scheme: light dark;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161514;
+      --fg: #eeeae4;
+      --muted: #a39d94;
+      --line: #2e2c29;
+      --accent: #e48a5f;
+      --card: #1e1d1b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    line-height: 1.5;
+  }
+  a { color: var(--accent); }
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1rem 1.25rem 3rem;
+  }
+  .site-header {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1.25rem;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 1.35rem;
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .site-header nav { display: flex; gap: 1.25rem; }
+  .site-header nav a { color: var(--muted); text-decoration: none; }
+  .site-header nav a:hover { color: var(--fg); }
+  .site-footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+    padding: 2rem 1rem;
+    border-top: 1px solid var(--line);
+  }
+  h1 { font-size: 1.75rem; margin: 1.5rem 0 0.25rem; }
+  .subtitle { color: var(--muted); margin: 0 0 1.5rem; }
+</style>

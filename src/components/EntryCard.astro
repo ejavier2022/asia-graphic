@@ -1,0 +1,59 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { formatDate, type Entry } from '../lib/journal';
+
+interface Props {
+  entry: Entry;
+  /** Load this photo right away (use for the first few on a page). */
+  eager?: boolean;
+}
+const { entry, eager = false } = Astro.props;
+const { title, date, image, alt, location } = entry.data;
+
+// A large, web-friendly version of the photo for the full-size view.
+const full = await getImage({ src: image, width: Math.min(image.width, 2000), format: 'webp' });
+---
+<article class="entry">
+  <a class="photo" href={full.src} data-lightbox data-caption={title}>
+    <Image
+      src={image}
+      alt={alt ?? title}
+      widths={[400, 800]}
+      sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 380px"
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : 'auto'}
+    />
+  </a>
+  <div class="text">
+    <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>
+    {location && <span class="location">· {location}</span>}
+    <h2>{title}</h2>
+    <div class="description"><slot /></div>
+  </div>
+</article>
+
+<style>
+  .entry {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .photo { display: block; aspect-ratio: 4 / 3; background: var(--line); }
+  .photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: opacity 0.2s;
+  }
+  .photo:hover img { opacity: 0.9; }
+  .text { padding: 0.85rem 1rem 1rem; }
+  time, .location { color: var(--muted); font-size: 0.85rem; }
+  h2 { font-size: 1.1rem; margin: 0.2rem 0 0.35rem; }
+  .description { font-size: 0.95rem; }
+  .description :global(p) { margin: 0 0 0.5rem; }
+  .description :global(p:last-child) { margin-bottom: 0; }
+</style>
